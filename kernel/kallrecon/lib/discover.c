@@ -551,14 +551,7 @@ static int names_stream_ok(unsigned long names)
  * CHECK forces the strict bound again */
 static int names_auto_ok(unsigned long names)
 {
-	unsigned int maxlen = 128;
-
-#ifdef KALLRECON_NAMES_LOOSE
-#ifndef KALLRECON_CHECK
-	maxlen = 512;
-#endif
-#endif
-	return names_stream_check(names, maxlen);
+	return names_stream_check(names, 512);
 }
 
 /* v3 (7.0+): kallsyms_num_syms sits right before kallsyms_names, far
@@ -986,10 +979,24 @@ static int resolve_layout_v1(void)
 			goto invalid;
 		klnames_addr = h->names;
 	} else {
-		klnames_addr = (klnum_addr + 4 + 7) & ~7ULL;
-		if (!names_auto_ok(klnames_addr)) {
-			kr_fail_set(KALLRECON_NO_LAYOUT);
-			return 0;
+		{
+			unsigned long cand[] = {
+				(klnum_addr + 4 + 7) & ~7ULL,
+				klnum_addr + 4,
+				(klnum_addr + 4 + 15) & ~15ULL,
+			};
+			int ci;
+			klnames_addr = 0;
+			for (ci = 0; ci < 3; ci++) {
+				if (names_auto_ok(cand[ci])) {
+					klnames_addr = cand[ci];
+					break;
+				}
+			}
+			if (!klnames_addr) {
+				kr_fail_set(KALLRECON_NO_LAYOUT);
+				return 0;
+			}
 		}
 	}
 
@@ -1186,10 +1193,24 @@ static int resolve_layout_v2(void)
 			goto invalid;
 		klnames_addr = h->names;
 	} else if (klnum_addr) {
-		klnames_addr = (klnum_addr + 4 + 7) & ~7ULL;
-		if (!names_auto_ok(klnames_addr)) {
-			kr_fail_set(KALLRECON_NO_LAYOUT);
-			return 0;
+		{
+			unsigned long cand[] = {
+				(klnum_addr + 4 + 7) & ~7ULL,
+				klnum_addr + 4,
+				(klnum_addr + 4 + 15) & ~15ULL,
+			};
+			int ci;
+			klnames_addr = 0;
+			for (ci = 0; ci < 3; ci++) {
+				if (names_auto_ok(cand[ci])) {
+					klnames_addr = cand[ci];
+					break;
+				}
+			}
+			if (!klnames_addr) {
+				kr_fail_set(KALLRECON_NO_LAYOUT);
+				return 0;
+			}
 		}
 	}
 	return 1;

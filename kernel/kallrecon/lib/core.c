@@ -50,8 +50,11 @@ static int ks_discover_once(void)
 {
 	if (!kr_discover_layout())
 		return 0;
-	if (!ks_layout_ready())
+	if (!ks_layout_ready()) {
+		pr_err("kallrecon: layout missing offs=%lx names=%lx num=%u\n",
+		       kloffs_addr, klnames_addr, klnum_val);
 		kr_fail_set(KALLRECON_NO_LAYOUT);
+	}
 	return 1;
 }
 
