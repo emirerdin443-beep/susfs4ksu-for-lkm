@@ -1127,8 +1127,7 @@ static int resolve_layout_v2(void)
 
 						z &= z - 1;
 						memcpy(&v32, (void *)a, 4);
-						if (v32 == klnum_val ||
-						    v32 == klnum_val - 1)
+						if ((v32 >= klnum_val - 4 && v32 <= klnum_val + 8))
 							cand = a;
 					}
 				}
@@ -1136,8 +1135,7 @@ static int resolve_layout_v2(void)
 					unsigned int v32;
 
 					memcpy(&v32, blk + off, 4);
-					if (v32 == klnum_val ||
-					    v32 == klnum_val - 1)
+					if ((v32 >= klnum_val - 4 && v32 <= klnum_val + 8))
 						cand = lo + off;
 				}
 				if (cand) {
@@ -1149,9 +1147,9 @@ static int resolve_layout_v2(void)
 					unsigned int v32;
 
 					memcpy(&v32, blk + off, 4);
-					if (v32 == klnum_val ||
-					    v32 == klnum_val - 1) {
+					if ((v32 >= klnum_val - 4 && v32 <= klnum_val + 8)) {
 						klnum_addr = lo + off;
+						klnum_val = v32;
 						found = 1;
 						break;
 					}
@@ -1169,9 +1167,9 @@ static int resolve_layout_v2(void)
 					    kr_timeout_hit())
 						return 0;
 					if (!safe_read(&v32, (void *)a2, 4) &&
-					    (v32 == klnum_val ||
-					     v32 == klnum_val - 1)) {
+					    ((v32 >= klnum_val - 4 && v32 <= klnum_val + 8))) {
 						klnum_addr = a2;
+						klnum_val = v32;
 						found = 1;
 						break;
 					}
