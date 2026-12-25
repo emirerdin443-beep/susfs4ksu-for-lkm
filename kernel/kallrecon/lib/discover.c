@@ -1042,6 +1042,20 @@ invalid:
 	return 0;
 }
 
+static int klnum_cand_ok(unsigned long addr, unsigned int v32)
+{
+	unsigned long cands[3];
+	int i;
+	cands[0] = (addr + 4 + 7) & ~7ULL;
+	cands[1] = addr + 4;
+	cands[2] = (addr + 4 + 15) & ~15ULL;
+	for (i = 0; i < 3; i++) {
+		if (names_auto_ok(cands[i]))
+			return 1;
+	}
+	return 0;
+}
+
 static int resolve_layout_v2(void)
 {
 	const struct kallrecon_hint *h = kr_hint();
@@ -1147,7 +1161,7 @@ static int resolve_layout_v2(void)
 					unsigned int v32;
 
 					memcpy(&v32, blk + off, 4);
-					if ((v32 >= klnum_val - 4 && v32 <= klnum_val + 8)) {
+					if (v32 >= klnum_val - 4 && v32 <= klnum_val + 8 && klnum_cand_ok(lo + off, v32)) {
 						klnum_addr = lo + off;
 						klnum_val = v32;
 						found = 1;
@@ -1167,7 +1181,7 @@ static int resolve_layout_v2(void)
 					    kr_timeout_hit())
 						return 0;
 					if (!safe_read(&v32, (void *)a2, 4) &&
-					    ((v32 >= klnum_val - 4 && v32 <= klnum_val + 8))) {
+					    (v32 >= klnum_val - 4 && v32 <= klnum_val + 8 && klnum_cand_ok(a2, v32))) {
 						klnum_addr = a2;
 						klnum_val = v32;
 						found = 1;

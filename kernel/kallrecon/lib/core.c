@@ -54,6 +54,9 @@ static int ks_discover_once(void)
 		pr_err("kallrecon: layout missing offs=%lx names=%lx num=%u\n",
 		       kloffs_addr, klnames_addr, klnum_val);
 		kr_fail_set(KALLRECON_NO_LAYOUT);
+	} else {
+		pr_info("kallrecon: layout OK offs=%lx names=%lx num_addr=%lx num=%u\n",
+		        kloffs_addr, klnames_addr, klnum_addr, klnum_val);
 	}
 	return 1;
 }
